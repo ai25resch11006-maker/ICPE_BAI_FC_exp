@@ -1,0 +1,3 @@
+delta',target 1-delta',N,stopped by p_hat,stopping step,p_hat at stop,p_hat (step) at stop,c at stop,train avg tau at stop,train max tau at stop,training minutes,approach 2 step (B.12),ICPE error,ICPE avg tau,ICPE max tau,ICPE ms/traj,TaS avg tau
+0.1,0.9,100,True,361,0.9049999713897705,0.9300000071525574,0.0,94.43999481201172,100,7.5,11610,0.014,93.59 +- 0.13,98,163.1,27.54 +- 1.02
+0.05,0.95,100,True,613,0.9533333778381348,0.9799999594688416,0.0,90.57999420166016,95,15.5,11930,0.006,90.92 +- 0.15,96,160.6,32.07 +- 1.12

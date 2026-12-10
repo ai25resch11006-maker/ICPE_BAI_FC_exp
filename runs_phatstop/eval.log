@@ -1,0 +1,6 @@
+nohup: ignoring input
+=== delta'=0.05  x=ln(1/delta')=2.995732  N=100  model step 613 (stopped by p_hat: True)  GPU 5
+Fixed instance (env_seed 0): means [1.0411 0.218  1.4861 0.6195], best arm 2
+log(1/delta)=2.995732 TaS      avg tau    32.07 +- 1.12 (max 93), error 0.0000, 5.58 ms/traj, not stopped 0
+log(1/delta)=2.995732 TTPS     avg tau    41.82 +- 1.68 (max 137), error 0.0000, 4.71 ms/traj, not stopped 0
+log(1/delta)=2.995732 Uniform  avg tau    44.56 +- 1.81 (max 116), error 0.0020, 4.00 ms/traj, not stopped 0

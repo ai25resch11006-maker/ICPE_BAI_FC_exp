@@ -1,0 +1,16 @@
+{
+  "stopped": true,
+  "rule": "gt",
+  "target_accuracy": 0.9,
+  "delta_training": 0.08999999999999997,
+  "p_hat_window": 2,
+  "horizon": 100,
+  "stopping_step": 361,
+  "p_hat_at_stop": 0.9049999713897705,
+  "p_hat_step_at_stop": 0.9300000071525574,
+  "cost_c_at_stop": 0.0,
+  "train_avg_tau_at_stop": 94.43999481201172,
+  "train_max_tau_at_stop": 100,
+  "training_seconds": 452.6203022003174,
+  "model_file": "icpe_361_1.pkl"
+}

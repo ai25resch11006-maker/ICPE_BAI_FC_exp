@@ -1,0 +1,8 @@
+nohup: ignoring input
+p_hat-stop launcher started Thu Dec 10 12:10:18 PM IST 2026: runs {0.1:0.09:100 0.05:0.04:100 0.01:0.005:300}, rule gt, budget 60000, max 2 at once
+2026-12-10 12:10:18 START delta'=0.1 (stop when p_hat gt 0.9) delta_train=0.09 N=100 window=2 on GPU 0
+2026-12-10 12:13:18 START delta'=0.05 (stop when p_hat gt 0.95) delta_train=0.04 N=100 window=3 on GPU 1
+2026-12-10 12:16:18 waiting for delta'=0.01 (N=300, needs 20000 MiB): our runs 2/2, free GPU '4', RAM 208 GB
+2026-12-10 12:17:59 END delta'=0.1 (exit code 0)
+2026-12-10 12:21:18 START delta'=0.01 (stop when p_hat gt 0.99) delta_train=0.005 N=300 window=20 on GPU 0
+2026-12-10 12:28:58 END delta'=0.05 (exit code 0)

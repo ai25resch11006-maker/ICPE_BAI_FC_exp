@@ -1,0 +1,16 @@
+{
+  "stopped": true,
+  "rule": "gt",
+  "target_accuracy": 0.95,
+  "delta_training": 0.040000000000000036,
+  "p_hat_window": 3,
+  "horizon": 100,
+  "stopping_step": 613,
+  "p_hat_at_stop": 0.9533333778381348,
+  "p_hat_step_at_stop": 0.9799999594688416,
+  "cost_c_at_stop": 0.0,
+  "train_avg_tau_at_stop": 90.57999420166016,
+  "train_max_tau_at_stop": 95,
+  "training_seconds": 930.8769788742065,
+  "model_file": "icpe_613_1.pkl"
+}
