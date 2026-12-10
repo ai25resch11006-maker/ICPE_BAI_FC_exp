@@ -84,6 +84,10 @@ if __name__ == '__main__':
                         help='replay loop: submission (neurips_submission, default) or v2 (neurips_v2)')
     parser.add_argument('--p_hat_window', type=int, default=None,
                         help='lambda update: p_hat over the last W training steps (default 1 = repository)')
+    parser.add_argument('--phat_stop', type=float, default=None,
+                        help="approach 3: stop training as soon as p_hat > this accuracy (1 - delta')")
+    parser.add_argument('--phat_stop_rule', choices=['gt', 'ge'], default=None,
+                        help="gt: stop when p_hat > accuracy (default); ge: stop when p_hat >= accuracy")
     parser.add_argument('--delta_prime', type=float, default=None,
                         help='Prop. B.12: certify accuracy 1 - delta_prime (enables the stopping-of-training test)')
     parser.add_argument('--eta', type=float, default=None, help='Prop. B.12 confidence parameter eta (default 0.1)')
@@ -103,6 +107,9 @@ if __name__ == '__main__':
         'agent.confidence_level': None if args.delta is None else 1 - args.delta,
         'agent.update_scheme': args.update_scheme,
         'agent.p_hat_window': args.p_hat_window,
+        'training.phat_stop.enabled': True if args.phat_stop is not None else None,
+        'training.phat_stop.accuracy': args.phat_stop,
+        'training.phat_stop.rule': args.phat_stop_rule,
         'training.certify.enabled': True if args.delta_prime is not None else None,
         'training.certify.delta_prime': args.delta_prime,
         'training.certify.eta': args.eta,

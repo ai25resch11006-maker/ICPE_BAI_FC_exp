@@ -434,3 +434,19 @@ The algorithm code is copied from the `neurips_v2` branch (commit `7833a2f`; loc
 - The code is split into six files whose functions take the agent as an argument.
 - New files: `inference_fixed_env.py`, `plot_tau_vs_log_delta.py`, `runs_*/` helper scripts (`launch.sh`, `plot_when_done.sh`, `inference_when_done.sh`).
 - Before the CHANGED parts were added, 28 training steps of this code and of the authors' code (same settings and seed) gave identical network weights and identical printed output.
+
+## Approach 3: stop training as soon as p̂ > 1 − δ′ (NEW)
+
+Three ways of deciding when to stop training are now in the repository:
+
+1. **Fixed length**: 30,000 steps for every δ (`runs_delta_sweep`).
+2. **Prop. B.12 / B.13 certified stop**: fresh-environment accuracy X_t every 10 steps from step 10,000; stop when the running average crosses the boundary (`runs_certify`, `--delta_prime`).
+3. **p̂ stop** (this section): no test on fresh environments and no certificate. Training stops at the first step whose pooled training accuracy p̂ (the same p̂ that drives the λ update, pooled over `p_hat_window` steps) is **strictly greater** than 1 − δ′. In other words, it trains while p̂ ≤ 1 − δ′. `--phat_stop_rule ge` stops at p̂ ≥ 1 − δ′ instead. p̂ is rounded to 6 decimals before the comparison.
+
+```bash
+nohup bash runs_phatstop/launch_polite.sh > runs_phatstop/launcher.log 2>&1 &  disown   # δ′ = 10 %, 5 %, 1 %
+grep phat-stop runs_phatstop/dp*/train.log                                               # stopping step
+bash runs_phatstop/eval_fixed.sh                                                         # fixed instance + summary
+```
+
+Each run uses the same settings as approach 2: training δ = 9 % / 4 % / 0.5 %, N = 100 / 100 / 300, p̂ window = ceil(0.1/δ), seed 1, and a budget of 60,000 steps. At the stop, the model `icpe_<step>_1.pkl` and `phat_stop_1.json` (step, p̂, c, training τ) are written next to `training_log_1.csv`. `eval_fixed_instance.py` then evaluates the model on the fixed instance (env_seed 0, seeds 1–500) at δ = δ′ against TaS, TTPS and Uniform. `make_phatstop_summary.py` writes `runs_phatstop/phatstop_summary.csv/.md` and `phatstop_training.png`. The stopped models are in `phatstop_models/` (Git LFS).

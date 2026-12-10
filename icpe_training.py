@@ -31,6 +31,8 @@ All code is taken from the neurips_v2 branch of the ICPE repository
 """
 from __future__ import annotations
 import os
+import json
+import time
 from collections import deque
 import numpy as np
 import torch
@@ -249,6 +251,12 @@ def train(agent, save_path: str):
     certificate = TrainingCertificate(cc.delta_prime, cc.eta, cc.rollouts) if certify else None
     certified = False
 
+    # CHANGED: approach 3 -- stop as soon as p_hat exceeds 1 - delta' (disabled unless training.phat_stop.enabled)
+    ps = agent.cfg.training.get('phat_stop', None)
+    phat_stop = ps is not None and bool(ps.get('enabled', False))
+    phat_stopped = False
+    t_start = time.time()
+
     # CHANGED: per-step training log (stopping times of the training episodes, p_hat, cost c)
     train_log_path = os.path.join(save_path, f'training_log_{agent.cfg.experiment.seed}.csv')
     with open(train_log_path, 'w') as f:
@@ -403,6 +411,39 @@ def train(agent, save_path: str):
                       f"{cc.delta_prime}-correct with confidence 1 - eta - xi (eta = {cc.eta})", flush=True)
                 certified = True
                 break
+
+        # CHANGED: approach 3 -- p_hat only (p_hat rounded to 6 decimals so that e.g. 285/300 == 0.95)
+        if phat_stop:
+            p, acc = round(cost_updates['p_hat'], 6), round(float(ps.accuracy), 6)
+            if (p > acc) if ps.get('rule', 'gt') == 'gt' else (p >= acc):
+                seed = agent.cfg.experiment.seed
+                save(agent, save_path)
+                model_file = f'icpe_{agent.current_step}_{seed}.pkl'
+                summary = {'stopped': True, 'rule': ps.get('rule', 'gt'), 'target_accuracy': float(ps.accuracy),
+                           'delta_training': 1 - agent.agent_cfg.confidence_level,
+                           'p_hat_window': int(agent.agent_cfg.get('p_hat_window', 1)),
+                           'horizon': agent.horizon, 'stopping_step': agent.current_step,
+                           'p_hat_at_stop': cost_updates['p_hat'], 'p_hat_step_at_stop': cost_updates['p_hat_step'],
+                           'cost_c_at_stop': cost_updates['cost'],
+                           'train_avg_tau_at_stop': traj_current_timestep.float().mean().item(),
+                           'train_max_tau_at_stop': int(traj_current_timestep.max().item()),
+                           'training_seconds': time.time() - t_start, 'model_file': model_file}
+                with open(os.path.join(save_path, f'phat_stop_{seed}.json'), 'w') as f:
+                    json.dump(summary, f, indent=2)
+                print(f"[phat-stop] step {agent.current_step}: p_hat={cost_updates['p_hat']:.6f} "
+                      f"{'>' if ps.get('rule', 'gt') == 'gt' else '>='} "
+                      f"{float(ps.accuracy):.6f} -> training stopped, model {model_file}", flush=True)
+                phat_stopped = True
+                break
+
+    if phat_stop and not phat_stopped:
+        seed = agent.cfg.experiment.seed
+        save(agent, save_path)
+        with open(os.path.join(save_path, f'phat_stop_{seed}.json'), 'w') as f:
+            json.dump({'stopped': False, 'target_accuracy': float(ps.accuracy), 'stopping_step': agent.current_step,
+                       'training_seconds': time.time() - t_start,
+                       'model_file': f'icpe_{agent.current_step}_{seed}.pkl'}, f, indent=2)
+        print('[phat-stop] training budget reached and p_hat never exceeded the target', flush=True)
 
     if certify and not certified:
         certificate.save_summary(os.path.join(save_path, f'certificate_{agent.cfg.experiment.seed}.json'),

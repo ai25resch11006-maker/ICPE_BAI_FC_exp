@@ -67,6 +67,14 @@ CONFIG = {
             'every': 10,
             'start': 10000,
         },
+        # CHANGED (not in the repository): approach 3 -- stop training at the first step whose pooled
+        # p_hat (agent.p_hat_window steps x episodes) exceeds `accuracy` = 1 - delta'. rule 'gt': p_hat >
+        # accuracy (train while p_hat <= accuracy); rule 'ge': p_hat >= accuracy. Disabled by default.
+        'phat_stop': {
+            'enabled': False,
+            'accuracy': None,
+            'rule': 'gt',
+        },
         'eval': {
             'eval_period': 100,
             'eval_num_env_instances': 10,
