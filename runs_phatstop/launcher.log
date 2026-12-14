@@ -6,3 +6,5 @@ p_hat-stop launcher started Thu Dec 10 12:10:18 PM IST 2026: runs {0.1:0.09:100 
 2026-12-10 12:17:59 END delta'=0.1 (exit code 0)
 2026-12-10 12:21:18 START delta'=0.01 (stop when p_hat gt 0.99) delta_train=0.005 N=300 window=20 on GPU 0
 2026-12-10 12:28:58 END delta'=0.05 (exit code 0)
+2026-12-11 12:06:00 END delta'=0.01 (exit code 0)
+all p_hat-stop runs finished Fri Dec 11 12:06:00 PM IST 2026
